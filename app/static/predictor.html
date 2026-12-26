@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predictor - Churn Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+<script src="/static/js/theme.js"></script>
+</head>
+<body>
+<header class="wrap site-header">
+  <a class="brand" href="/">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="4" fill="#0B5563"/><path d="M5 18 L10 12 L14 15 L21 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Churn Predictor
+  </a>
+  <div class="tabs" role="tablist" aria-label="Prediction mode">
+    <button class="tab" role="tab" id="tab-single" aria-selected="true" aria-controls="panel-single" type="button">Single customer</button>
+    <button class="tab" role="tab" id="tab-batch" aria-selected="false" aria-controls="panel-batch" type="button">Batch CSV</button>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <a href="/">Back to overview</a>
+    <button class="theme-btn" id="theme-toggle" type="button">Dark theme</button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+<!-- ============ SINGLE CUSTOMER ============ -->
+<section id="panel-single" role="tabpanel" aria-labelledby="tab-single">
+  <div class="page-head">
+    <div>
+      <h1>Predict churn for one customer</h1>
+      <div class="muted" style="font-size:14px">Fill in the five key details. Everything else uses dataset averages unless you open the advanced fields.</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:14px" class="muted">Example:
+      <button class="chip-btn" id="ex-low" type="button">Low risk</button>
+      <button class="chip-btn" id="ex-high" type="button">High risk</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <form class="card form" id="form" novalidate>
+      <div>
+        <h3>Key details</h3>
+        <div class="fields">
+          <div><label for="international_plan">International plan</label>
+            <select id="international_plan" name="international_plan"><option>no</option><option>yes</option></select><div class="hint">Yes or no</div></div>
+          <div><label for="voice_mail_plan">Voice mail plan</label>
+            <select id="voice_mail_plan" name="voice_mail_plan"><option>no</option><option>yes</option></select><div class="hint">Yes or no</div></div>
+          <div><label for="number_customer_service_calls">Customer service calls</label>
+            <input id="number_customer_service_calls" name="number_customer_service_calls" type="number" step="1" min="0"><div class="hint">Calls to support</div></div>
+          <div><label for="total_day_minutes">Day minutes</label>
+            <input id="total_day_minutes" name="total_day_minutes" type="number" step="0.1" min="0"><div class="hint" id="hint-day"></div></div>
+          <div><label for="account_length">Account length (days)</label>
+            <input id="account_length" name="account_length" type="number" step="1" min="0"><div class="hint" id="hint-acct"></div></div>
+        </div>
+      </div>
+
+      <div>
+        <button class="link-btn" id="adv-toggle" type="button" aria-expanded="false" aria-controls="adv">Show advanced fields (14 more)</button>
+        <div class="adv" id="adv" hidden>
+          <div class="fields">
+            <div><label for="state">State</label><select id="state" name="state"></select></div>
+            <div><label for="area_code">Area code</label>
+              <select id="area_code" name="area_code"><option>area_code_408</option><option>area_code_415</option><option>area_code_510</option></select></div>
+            <div><label for="number_vmail_messages">Voice mail messages</label><input id="number_vmail_messages" name="number_vmail_messages" type="number" step="1" min="0"></div>
+          </div>
+          <div class="usage">
+            <fieldset><legend>Day usage</legend><div class="trio">
+              <div><label for="adv_total_day_minutes">Minutes</label><input id="adv_total_day_minutes" type="number" step="0.1" min="0" data-mirror="total_day_minutes"></div>
+              <div><label for="total_day_calls">Calls</label><input id="total_day_calls" name="total_day_calls" type="number" step="1" min="0"></div>
+              <div><label for="total_day_charge">Charge ($)</label><input id="total_day_charge" name="total_day_charge" type="number" step="0.01" min="0"></div>
+            </div></fieldset>
+            <fieldset><legend>Evening usage</legend><div class="trio">
+              <div><label for="total_eve_minutes">Minutes</label><input id="total_eve_minutes" name="total_eve_minutes" type="number" step="0.1" min="0"></div>
+              <div><label for="total_eve_calls">Calls</label><input id="total_eve_calls" name="total_eve_calls" type="number" step="1" min="0"></div>
+              <div><label for="total_eve_charge">Charge ($)</label><input id="total_eve_charge" name="total_eve_charge" type="number" step="0.01" min="0"></div>
+            </div></fieldset>
+            <fieldset><legend>Night usage</legend><div class="trio">
+              <div><label for="total_night_minutes">Minutes</label><input id="total_night_minutes" name="total_night_minutes" type="number" step="0.1" min="0"></div>
+              <div><label for="total_night_calls">Calls</label><input id="total_night_calls" name="total_night_calls" type="number" step="1" min="0"></div>
+              <div><label for="total_night_charge">Charge ($)</label><input id="total_night_charge" name="total_night_charge" type="number" step="0.01" min="0"></div>
+            </div></fieldset>
+            <fieldset><legend>International usage</legend><div class="trio">
+              <div><label for="total_intl_minutes">Minutes</label><input id="total_intl_minutes" name="total_intl_minutes" type="number" step="0.1" min="0"></div>
+              <div><label for="total_intl_calls">Calls</label><input id="total_intl_calls" name="total_intl_calls" type="number" step="1" min="0"></div>
+              <div><label for="total_intl_charge">Charge ($)</label><input id="total_intl_charge" name="total_intl_charge" type="number" step="0.01" min="0"></div>
+            </div></fieldset>
+          </div>
+          <div class="hint">Charges update automatically when you change minutes. Edit a charge to override it.</div>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button class="btn" id="predict-btn" type="submit">Predict churn</button>
+        <span class="muted" style="font-size:13px">Customers above 50% are flagged as likely to churn.</span>
+      </div>
+    </form>
+
+    <aside class="side">
+      <div class="card" role="status" aria-live="polite" id="result">
+        <div class="result-label">RESULT</div>
+
+        <div id="r-idle"><div class="muted" style="font-size:14px">Press <b>Predict churn</b> to see the probability.</div></div>
+
+        <div id="r-ready" hidden>
+          <div class="pct-line"><span class="pct" id="pct">0%</span><span>chance of churn</span></div>
+          <div class="meter"><i id="meter"></i><u></u></div>
+          <div class="scale"><span>0%</span><span>threshold 50%</span><span>100%</span></div>
+          <span class="badge" id="badge"></span>
+        </div>
+
+        <div id="r-loading" hidden>
+          <div class="skel" style="height:64px;width:60%;margin-bottom:16px"></div>
+          <div class="skel" style="height:12px;margin-bottom:22px"></div>
+          <div class="skel" style="height:30px;width:42%;margin-bottom:18px"></div>
+          <div style="font-size:14px;color:var(--body)" id="r-loading-msg">Calculating...</div>
+        </div>
+
+        <div id="r-error" hidden>
+          <div class="errbox"><b>Could not reach the prediction server</b><p id="r-error-msg">Your details were not lost. Check your connection and try again. If it keeps failing, the server may still be starting.</p></div>
+          <button class="ghost" id="retry" type="button">Try again</button>
+        </div>
+      </div>
+
+      <div class="card" id="compare-card" hidden>
+        <h3 style="margin-bottom:4px">Compared with the average customer</h3>
+        <div class="muted" style="font-size:13px;margin-bottom:12px" id="compare-note">Averages come from the training customers.</div>
+        <div id="compare"></div>
+      </div>
+      <div class="card" id="advice-card" hidden>
+        <h3 style="margin-bottom:6px">Suggested next step</h3>
+        <div style="color:var(--body);font-size:14px" id="advice"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ BATCH CSV ============ -->
+<section id="panel-batch" role="tabpanel" aria-labelledby="tab-batch" hidden>
+  <div class="page-head" style="display:block">
+    <h1>Predict churn for many customers</h1>
+    <p style="margin:6px 0 0;color:var(--body);max-width:640px">Upload a CSV with the same columns as the sample file. A churn column, if present, is ignored.</p>
+  </div>
+
+  <div class="drop" id="b-empty">
+    <h3>No file yet</h3>
+    <div class="muted" style="font-size:14px;margin-bottom:20px">Drop a .csv here, or start with the 20-row sample so you can see how results look.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
+      <button class="btn" id="choose" type="button">Choose file</button>
+      <button class="ghost" id="use-sample" type="button">Use sample file</button>
+    </div>
+    <input id="file" type="file" accept=".csv,text/csv" hidden>
+  </div>
+
+  <div class="card bad" id="b-bad" role="alert" hidden>
+    <b class="tone-risk" id="b-bad-title" style="display:block;margin-bottom:6px">This file can't be used yet</b>
+    <div style="font-size:14px;color:var(--body);margin-bottom:12px" id="b-bad-msg"></div>
+    <div class="code" id="b-bad-cols" hidden></div>
+    <div style="font-size:14px;color:var(--body);margin-bottom:16px">Compare your header row with the sample file, then upload again.</div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px"><button class="btn" id="b-retry" type="button">Choose another file</button><a class="ghost" href="/sample.csv" download>Download sample file</a></div>
+  </div>
+
+  <div id="b-loading" class="muted" hidden>Predicting... if this is the first request the server may need up to a minute to wake.</div>
+
+  <div id="b-ok" hidden>
+    <div class="batch-bar">
+      <div style="font-size:14px;color:var(--body)" id="b-summary"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="ghost" id="b-new" type="button">Upload another</button>
+        <button class="ghost" id="b-copy" type="button">Copy results</button>
+        <button class="btn" id="b-download" type="button">Download CSV</button>
+      </div>
+    </div>
+    <div class="card tablebox">
+      <table>
+        <thead><tr><th>Row</th><th>State</th><th>Intl plan</th><th>Service calls</th><th>Probability</th><th>Verdict</th></tr></thead>
+        <tbody id="b-body"></tbody>
+      </table>
+    </div>
+    <div class="muted" style="font-size:12px;margin-top:10px" id="b-note"></div>
+  </div>
+</section>
+
+<p class="limits">Limits: trained on a public benchmark dataset of 3,333 telecom customers. Use it to explore the idea, not to make real decisions about real customers.</p>
+</main>
+<footer class="wrap site-footer"><div>Built by Kotha Harishankar</div>
+<nav><a href="https://github.com/kothaharishankar/Customer-Churn-Prediction">Source code</a><a href="/docs">API docs</a></nav></footer>
+
+<script src="/static/js/predictor.js"></script>
+</body>
+</html>

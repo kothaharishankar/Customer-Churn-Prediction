@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: churn-predictor
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-deploy.txt && python -m app.services.train_model --data-path data/train.csv --output app/models/churn_pipeline.pkl
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7

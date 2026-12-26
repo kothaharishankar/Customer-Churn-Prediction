@@ -1,0 +1,10 @@
+# Only what the website needs at run time (no Streamlit, no pytest), so the build is faster.
+fastapi>=0.115
+uvicorn>=0.30
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+joblib>=1.4
+pydantic>=2.9
+python-multipart>=0.0.9
+xgboost>=2.0

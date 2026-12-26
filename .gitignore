@@ -215,3 +215,5 @@ app/models/*.pkl
 app/models/model_comparison.json
 data/churn-bigml-*.csv
 requirements.zip
+
+.venv/
